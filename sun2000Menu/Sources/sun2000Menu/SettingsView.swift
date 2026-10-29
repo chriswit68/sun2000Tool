@@ -5,6 +5,7 @@ import SwiftUI
 struct SettingsView: View {
     @ObservedObject var settings: AppSettings
     @ObservedObject var poller: PollingService
+    @ObservedObject var loginItem: LoginItemController
 
     var body: some View {
         Form {
@@ -17,6 +18,14 @@ struct SettingsView: View {
                 Text("Waehle die CSV-Basisdatei, z. B. sun2000.csv. Falls sun2000Tool Poll-Snapshots bereitstellt, liest die App bevorzugt den neuesten Snapshot.")
                     .font(.callout)
                     .foregroundStyle(.secondary)
+            }
+
+            Section("Automatischer Start") {
+                Toggle(
+                    "sun2000Menu beim Anmelden starten",
+                    isOn: loginItemBinding
+                )
+                .help("Registriert die App als Login-Item. Die App startet dann automatisch, wenn du dich am Mac einloggst.")
             }
 
             Section("Aktualisierung") {
@@ -74,6 +83,13 @@ struct SettingsView: View {
         }
         .formStyle(.grouped)
         .padding()
+    }
+
+    private var loginItemBinding: Binding<Bool> {
+        Binding(
+            get: { loginItem.isEnabled },
+            set: { loginItem.setEnabled($0) }
+        )
     }
 
     private func selectionBinding(for signal: String) -> Binding<Bool> {

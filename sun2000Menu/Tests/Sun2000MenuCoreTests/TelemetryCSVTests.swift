@@ -86,7 +86,7 @@ final class TelemetryCSVTests: XCTestCase {
     func testMalformedCSVHasUsefulError() {
         XCTAssertThrowsError(
             try TelemetryCSVParser.latestSample(
-                "timestamp_utc,signal,value,unit\n2026-10-23Z,\"broken"
+                from: "timestamp_utc,signal,value,unit\n2026-10-23Z,\"broken"
             )
         )
     }

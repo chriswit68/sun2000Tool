@@ -6,6 +6,7 @@ import SwiftUI
 @MainActor
 final class MenuBarAppDelegate: NSObject, NSApplicationDelegate {
     let settings = AppSettings()
+    let loginItem = LoginItemController()
     lazy var poller = PollingService(settings: settings)
 
     private var statusItem: NSStatusItem?
@@ -42,6 +43,7 @@ final class MenuBarAppDelegate: NSObject, NSApplicationDelegate {
             .store(in: &subscriptions)
 
         refreshStatusItem()
+        loginItem.refresh()
         poller.start()
     }
 
@@ -75,7 +77,7 @@ final class MenuBarAppDelegate: NSObject, NSApplicationDelegate {
             window.title = "sun2000Menu – Einstellungen"
             window.isReleasedWhenClosed = false
             window.contentView = NSHostingView(
-                rootView: SettingsView(settings: settings, poller: poller)
+                rootView: SettingsView(settings: settings, poller: poller, loginItem: loginItem)
             )
             settingsWindow = window
         }
