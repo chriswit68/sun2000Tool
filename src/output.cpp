@@ -304,6 +304,8 @@ bool is_summary_signal(const std::string& signal) {
         "phase_current_b",
         "phase_current_c",
         "active_power",
+        "meter_active_power",
+        "house_consumption",
         "reactive_power",
         "power_factor",
         "grid_frequency",
@@ -368,6 +370,13 @@ std::optional<std::pair<double, double>> summary_numeric_range(
     if (signal == "active_power" || signal == "reactive_power" ||
         signal == "battery_unit_1_power" || signal == "battery_power") {
         return std::make_pair(-200000.0, 200000.0);
+    }
+    // Der Zaehlerwert ist vorzeichenbehaftet: negativ bedeutet Netzbezug.
+    if (signal == "meter_active_power") {
+        return std::make_pair(-200000.0, 200000.0);
+    }
+    if (signal == "house_consumption") {
+        return std::make_pair(0.0, 200000.0);
     }
     if (signal == "power_factor") {
         return std::make_pair(-1.0, 1.0);

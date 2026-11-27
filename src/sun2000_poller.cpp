@@ -3,6 +3,7 @@
 #include "modbus_client.hpp"
 #include "register_decoder.hpp"
 #include "register_map.hpp"
+#include "telemetry_derivation.hpp"
 
 #include <algorithm>
 #include <array>
@@ -28,6 +29,9 @@ struct Metric {
     RegisterFormat format;
     double scale;
     bool epoch_timestamp{};
+    // 0 bedeutet: Registeranzahl aus dem Format ableiten. Explizite Werte
+    // erlauben es, die Anzahl aus register_map.hpp zu verwenden.
+    int register_count{};
 };
 
 struct StringMetric {
@@ -130,26 +134,36 @@ void report_value(const std::string& timestamp, const std::string& signal,
     console.value(signal, label, value, unit);
 }
 
-void read_and_report_metric(ModbusClient& client, const Metric& metric,
-                            const std::string& timestamp, CsvWriter* csv,
-                            ConsoleReporter& console) {
-    const int register_count =
+std::optional<double> read_and_report_metric(ModbusClient& client,
+                                             const Metric& metric,
+                                             const std::string& timestamp,
+                                             CsvWriter* csv,
+                                             ConsoleReporter& console) {
+    const int expected_count =
         metric.format == RegisterFormat::unsigned32 ||
                 metric.format == RegisterFormat::signed32
             ? 2
             : 1;
+    const int register_count =
+        metric.register_count > 0 ? metric.register_count : expected_count;
+    if (register_count != expected_count) {
+        console.diagnostic("Metrik " + metric.name +
+                           ": Registeranzahl passt nicht zum Format.");
+        return std::nullopt;
+    }
+
     std::vector<std::uint16_t> registers;
     try {
         registers = client.read_holding_registers(metric.address, register_count);
     } catch (const std::exception& error) {
         console.diagnostic("Metrik " + metric.name + ": " + error.what());
-        return;
+        return std::nullopt;
     }
 
     const auto decoded =
         decode_register_value(registers, metric.format, metric.scale);
     if (!decoded) {
-        return;
+        return std::nullopt;
     }
     const double value = *decoded;
     std::ostringstream formatted;
@@ -167,6 +181,7 @@ void read_and_report_metric(ModbusClient& client, const Metric& metric,
         report_value(timestamp, utc_signal, metric.name + " (UTC)", utc_value,
                      "UTC", csv, console);
     }
+    return value;
 }
 
 void read_and_report_string(ModbusClient& client, int address,
@@ -340,8 +355,13 @@ PollResult Sun2000Poller::poll_once() {
              RegisterFormat::unsigned32, 100},
         }};
         console_.section("Wechselrichter und Netz");
+        std::optional<double> inverter_active_power_w;
         for (const auto& metric : inverter_metrics) {
-            read_and_report_metric(client, metric, timestamp, csv_, console_);
+            const auto decoded =
+                read_and_report_metric(client, metric, timestamp, csv_, console_);
+            if (metric.name == "active_power") {
+                inverter_active_power_w = decoded;
+            }
         }
 
         static const std::vector<Metric> additional_inverter_metrics{
@@ -642,6 +662,30 @@ PollResult Sun2000Poller::poll_once() {
                      "", address, RegisterFormat::unsigned32, 1},
                     timestamp, csv_, console_);
             }
+        }
+
+        console_.section("Smart Meter");
+        // Das Meter ist ueber den Wechselrichter erreichbar (gleiche Unit-ID).
+        // 37113: INT32 in W, >0 Einspeisung, <0 Bezug.
+        static const Metric meter_metric{
+            "meter_active_power", "W", registers::meter_active_power,
+            RegisterFormat::signed32, 1, false,
+            registers::meter_active_power_register_count};
+        const auto meter_active_power_w = read_and_report_metric(
+            client, meter_metric, timestamp, csv_, console_);
+
+        const auto house_consumption =
+            house_consumption_w(inverter_active_power_w, meter_active_power_w);
+        if (house_consumption) {
+            std::ostringstream formatted;
+            formatted << std::fixed << std::setprecision(6)
+                      << *house_consumption;
+            report_value(timestamp, "house_consumption", "Hausverbrauch",
+                         formatted.str(), "W", csv_, console_);
+        } else {
+            console_.diagnostic(
+                "Hausverbrauch: Wechselrichter- oder Zaehlerleistung "
+                "nicht verfuegbar.");
         }
 
         static const std::array<Metric, 9> battery_metrics{{

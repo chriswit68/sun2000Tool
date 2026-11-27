@@ -63,6 +63,31 @@ aufgenommene Gleichstromenergie seit dessen Zaehlerbeginn.
 | `startup_time`, `shutdown_time`, `*_statistics_time` | Zeitpunkte des Starts/Stopps oder Zeitmarken der Energiestatistik. Neben dem Sekunden-Rohwert kann der Poller ein Feld mit Suffix `_utc` ausgeben. |
 | `peak_active_power_today` | Hoechste bisher am heutigen Tag gemessene Wirkleistung. |
 
+## Smart Meter
+
+Ist ein Huawei-Smart-Meter am Netzanschlusspunkt angeschlossen, liest
+`sun2000Tool` dessen Werte ueber den Wechselrichter (gleiche Modbus-Unit-ID).
+
+| Signal | Bedeutung |
+|---|---|
+| `meter_active_power` | Momentane Wirkleistung am Zaehler in Watt. `> 0` bedeutet Einspeisung ins Stromnetz, `< 0` Bezug aus dem Stromnetz. Der Wert beschreibt den Netzaustausch, nicht den gesamten Hausverbrauch. |
+
+Der aktuelle Hausverbrauch wird aus dieser Zaehlerleistung und der
+AC-Wirkleistung des Wechselrichters abgeleitet:
+
+`house_consumption [W] = active_power - meter_active_power`
+
+Bei Einspeisung verringert der positive Zaehlerwert den Verbrauch, bei
+Netzbezug erhoeht der negative Wert ihn. Die Batterie wird nicht separat
+beruecksichtigt, weil sie DC-seitig am Wechselrichter haengt und bereits in
+`active_power` enthalten ist. `house_consumption` fehlt im Messsatz, wenn
+einer der beiden Werte im selben Poll nicht gelesen werden konnte.
+
+Die Formel setzt voraus, dass der Zaehler am Netzanschlusspunkt die gesamte
+Anlage misst. Misst er nur den Wechselrichterausgang, entspricht der
+Zaehlerwert nahezu dem Spiegelbild von `active_power` und die Ableitung
+liefert keinen sinnvollen Hausverbrauch.
+
 ## Batterie
 
 Signale mit `battery_` beziehen sich auf den Speicher. Bei

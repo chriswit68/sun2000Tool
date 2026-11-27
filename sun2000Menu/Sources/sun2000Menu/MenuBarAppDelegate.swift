@@ -111,7 +111,7 @@ final class MenuBarAppDelegate: NSObject, NSApplicationDelegate {
             menu.addItem(item)
         } else {
             let groups = ["Identifikation", "PV-Eingaenge",
-                          "Wechselrichter und Netz", "Batterie"]
+                          "Wechselrichter und Netz", "Smart Meter", "Batterie"]
             for group in groups {
                 let groupValues = remainingValues
                     .filter { TelemetrySignalCatalog.group(for: $0.signal) == group }

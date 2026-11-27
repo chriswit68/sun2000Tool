@@ -56,6 +56,14 @@ if(BUILD_TESTING)
 	target_compile_options(sun2000Tool-Register-Tests PRIVATE -Wall -Wextra)
 	add_test(NAME sun2000Tool-Register-Tests COMMAND sun2000Tool-Register-Tests)
 
+	add_executable(sun2000Tool-Derivation-Tests
+		tests/telemetry_derivation_tests.cpp)
+	target_include_directories(sun2000Tool-Derivation-Tests PRIVATE
+		${CMAKE_CURRENT_SOURCE_DIR}/src)
+	target_compile_options(sun2000Tool-Derivation-Tests PRIVATE -Wall -Wextra)
+	add_test(NAME sun2000Tool-Derivation-Tests
+		COMMAND sun2000Tool-Derivation-Tests)
+
 	add_executable(sun2000Tool-Timescale-Tests
 		tests/timescale_tests.cpp
 		src/timescale_writer.cpp)

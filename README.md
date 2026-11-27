@@ -79,6 +79,9 @@ Register und untersucht kein Netzwerk ohne explizite CIDR-Angabe.
 
 Eine laienverstaendliche Erklaerung der CSV-Messwerte und Registergruppen steht
 in [docs/solar-registerwerte-einfach-erklaert.md](docs/solar-registerwerte-einfach-erklaert.md).
+Aus der AC-Wirkleistung des Wechselrichters und der Netzleistung des Smart
+Meters wird zusaetzlich der aktuelle Hausverbrauch als `house_consumption`
+in Watt abgeleitet.
 
 Die Polling-Architektur trennt Modbus-Zugriff (`ModbusClient`), die beiden
 Ausgabekanäle (`CsvWriter`, `ConsoleReporter`), die Zusammenstellung der

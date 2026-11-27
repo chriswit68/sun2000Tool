@@ -139,6 +139,30 @@ void test_summary_suppresses_register_diagnostics() {
            "Zusammenfassung gibt Fehler nicht lesbarer Register aus.");
 }
 
+void test_summary_shows_meter_values() {
+    std::ostringstream console_stream;
+    std::ostringstream diagnostics;
+    sun2000::ConsoleReporter console(console_stream,
+                                     sun2000::ConsoleOutputMode::summary,
+                                     diagnostics);
+    console.value("meter_active_power", "Netzleistung (Zaehler)",
+                  "-850.000000", "W");
+    console.value("house_consumption", "Hausverbrauch", "3850.000000", "W");
+    console.value("meter_active_power", "Netzleistung (Zaehler)",
+                  "9999999.000000", "W");
+    console.value("house_consumption", "Hausverbrauch", "-1.000000", "W");
+
+    const auto output = console_stream.str();
+    expect(output.find("-850.000000 W") != std::string::npos,
+           "Negativer Netzbezug fehlt in der Zusammenfassung.");
+    expect(output.find("3850.000000 W") != std::string::npos,
+           "Hausverbrauch fehlt in der Zusammenfassung.");
+    expect(output.find("9999999.000000") == std::string::npos,
+           "Ungueltiger Zaehlerwert wurde nicht ausgeblendet.");
+    expect(output.find("-1.000000 W") == std::string::npos,
+           "Negativer Hausverbrauch wurde nicht ausgeblendet.");
+}
+
 void test_hourly_rotation_and_same_hour_append() {
     const auto unique_suffix =
         std::chrono::steady_clock::now().time_since_epoch().count();
@@ -394,6 +418,7 @@ int main() {
     test_csv_and_console_outputs_are_separate();
     test_all_console_output_includes_unfiltered_values();
     test_summary_suppresses_register_diagnostics();
+    test_summary_shows_meter_values();
     test_hourly_rotation_and_same_hour_append();
     test_csv_poll_is_published_atomically();
     test_csv_first_open_archives_existing_previous_hour();

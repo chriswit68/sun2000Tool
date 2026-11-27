@@ -264,8 +264,10 @@ public enum TelemetrySignalCatalog {
             "fault_code": "Fehlercode",
             "firmware_version": "Firmware",
             "grid_frequency": "Netzfrequenz",
+            "house_consumption": "Hausverbrauch",
             "input_power": "PV-Eingangsleistung",
             "internal_temperature": "Innentemperatur",
+            "meter_active_power": "Netzleistung (Zaehler)",
             "model_id": "Modell-ID",
             "model_name": "Modell",
             "power_factor": "Leistungsfaktor",
@@ -303,7 +305,9 @@ public enum TelemetrySignalCatalog {
             "fault_code": "Numerischer Fehlercode des Wechselrichters. Auch der Wert 0 ist meist ein gueltiger Code und bedeutet typischerweise, dass kein Fehler gemeldet wird.",
             "firmware_version": "Versionskennung der Wechselrichter-Firmware.",
             "grid_frequency": "Frequenz des Stromnetzes, in Deutschland normalerweise nahe 50 Hertz.",
+            "house_consumption": "Aktueller Gesamtverbrauch des Haushalts in Watt. Der Wert wird aus der Wechselrichter-Wirkleistung und der Netzleistung des Smart Meters berechnet: Wechselrichterleistung minus Netzleistung. Er beruecksichtigt damit auch den direkt verbrauchten Solarstrom. Er ist nur verfuegbar, wenn beide Werte im selben Poll gelesen wurden.",
             "input_power": "Momentane gesamte Leistung, die der Wechselrichter von den Solarmodulen auf der Gleichstromseite aufnimmt.",
+            "meter_active_power": "Vom eingebauten Smart Meter am Netzanschlusspunkt gemessene Wirkleistung in Watt. Positive Werte bedeuten Einspeisung ins Stromnetz, negative Werte Bezug aus dem Stromnetz. Der Wert zeigt den Netzaustausch, nicht den gesamten Hausverbrauch; fuer den Hausverbrauch wird er mit der Wechselrichterleistung verrechnet.",
             "internal_temperature": "Vom Wechselrichter gemeldete interne Temperatur.",
             "insulation_resistance": "Messwert fuer den Isolationswiderstand der Gleichstromseite; dient der elektrischen Sicherheitsueberwachung.",
             "model_id": "Numerische Kennung des Wechselrichtermodells. Sie ist nicht selbst der lesbare Modellname.",
@@ -437,8 +441,10 @@ public enum TelemetrySignalCatalog {
             "fault_code": "Err",
             "firmware_version": "FW",
             "grid_frequency": "Hz",
+            "house_consumption": "Haus",
             "input_power": "PV",
             "internal_temperature": "T",
+            "meter_active_power": "Netz",
             "model_id": "ID",
             "model_name": "Mod",
             "model_name_individual": "Mod",
@@ -491,6 +497,9 @@ public enum TelemetrySignalCatalog {
             signal == "serial_number" || signal == "product_code" ||
             signal == "firmware_version" || signal == "model_id" {
             return "Identifikation"
+        }
+        if signal == "meter_active_power" || signal == "house_consumption" {
+            return "Smart Meter"
         }
         if signal.hasPrefix("pv_") {
             return "PV-Eingaenge"

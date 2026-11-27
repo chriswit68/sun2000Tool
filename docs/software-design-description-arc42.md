@@ -74,9 +74,10 @@ Implementierung, TimescaleDB selbst und Grafana selbst.
   keine vollständige Abdeckung sämtlicher Huawei-Register oder
   firmwareabhängiger Geräte.
 - Die gelesenen Gruppen umfassen Geräteidentifikation, PV-Eingänge,
-  Wechselrichter- und Netzwerte, Betriebszustände/Alarme, Energiezähler und
-  ausgewählte Batterie- und Batteriepackwerte. Optimizerdaten und
-  schreibbare Konfigurationsregister sind nicht Teil des Profils.
+  Wechselrichter- und Netzwerte, Smart-Meter-Werte am Netzanschlusspunkt,
+  Betriebszustände/Alarme, Energiezähler und ausgewählte Batterie- und
+  Batteriepackwerte. Optimizerdaten und schreibbare Konfigurationsregister
+  sind nicht Teil des Profils.
 - Ein Poll kann unvollständig sein, wenn einzelne Register nicht gelesen werden
   können. Die lesbaren Werte werden weiterhin ausgegeben.
 - `sun2000Menu` stellt nur den jeweils letzten Messsatz eines gelesenen CSV-

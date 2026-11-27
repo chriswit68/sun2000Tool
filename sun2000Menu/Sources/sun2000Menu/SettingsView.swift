@@ -110,6 +110,7 @@ struct SettingsView: View {
             "Identifikation",
             "PV-Eingaenge",
             "Wechselrichter und Netz",
+            "Smart Meter",
             "Batterie"
         ]
         return categories.compactMap { category in

@@ -217,4 +217,8 @@ inline constexpr int battery_soh_calibration_status = 37926;
 inline constexpr int battery_soh_lower_discharge_soc_limit = 37927;
 inline constexpr int battery_soh_backup_power_soc = 37928;
 
+// Smart Meter / Power Meter (nur vorhanden, wenn ein Smart Meter angebunden ist)
+inline constexpr int meter_active_power = 37113;        // INT32, 2 Register, W (>0 Einspeisung, <0 Bezug)
+inline constexpr int meter_active_power_register_count = 2;
+
 }  // namespace sun2000::registers
